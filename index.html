@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Minigame</title>
+    <style>
+        /* --- ESTILOS GLOBALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #ffffff;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* --- PANTALLA DE INICIO --- */
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 4px 10px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #ff7b00, #ffae00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-action {
+            padding: 15px 40px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #ffffff;
+            background: #00b4d8;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.4);
+        }
+
+        .btn-action:hover {
+            background: #0096c7;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 180, 216, 0.6);
+        }
+
+        /* --- PANTALLA DE JUEGO --- */
+        .hidden {
+            display: none !important;
+        }
+
+        .progress-text {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffae00;
+            margin-bottom: 10px;
+        }
+
+        .quiz-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid transparent;
+            padding: 15px;
+            font-size: 1.2rem;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s ease;
+        }
+
+        /* Solo permite el hover si no se ha respondido aún */
+        .option-btn:not(.disabled):hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Clases de feedback (Correcto / Incorrecto) */
+        .correct {
+            background: #2a9d8f !important;
+            border-color: #e9c46a !important;
+            color: #ffffff !important;
+            font-weight: bold;
+            animation: pulse 0.5s ease;
+        }
+
+        .wrong {
+            background: #e63946 !important;
+            opacity: 0.7;
+        }
+
+        /* Botón de Siguiente con color distintivo */
+        .btn-next {
+            background: #ff7b00;
+            box-shadow: 0 4px 15px rgba(255, 123, 0, 0.4);
+            margin: 0 auto;
+            display: block;
+        }
+        .btn-next:hover {
+            background: #e06c00;
+            box-shadow: 0 6px 20px rgba(255, 123, 0, 0.6);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen">
+            <h1>Interactive Mini Game</h1>
+            <button class="btn-action" id="btn-start">START</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="quiz-box">
+                <div class="progress-text" id="progress">Question 1 of 6</div>
+                <h2 id="question-text">Aquí va la pregunta</h2>
+                
+                <div class="options-container">
+                    <button class="option-btn" id="opt-A">A) Opción 1</button>
+                    <button class="option-btn" id="opt-B">B) Opción 2</button>
+                </div>
+
+                <button class="btn-action btn-next hidden" id="btn-next">NEXT ➔</button>
+            </div>
+        </div>
+
+        <div id="end-screen" class="hidden">
+            <h2>¡Great job!</h2>
+            <p style="margin: 20px 0; font-size: 1.2rem;">Thank you! :D</p>
+            <button class="btn-action" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "While my mom was cooking dinner, the lights __________ .",
+                options: { A: "A) went out", B: "B) were going out" },
+                correct: "A"
+            },
+            {
+                q: "When I was a child, I __________ to live in a different city.",
+                options: { A: "A) used to", B: "B) use to" },
+                correct: "A"
+            },
+            {
+                q: "We __________ our final systems engineering project yesterday morning.",
+                options: { A: "A) were finishing", B: "B) finished" },
+                correct: "B"
+            },
+            {
+                q: "Alex didn't __________ to like English, but now he loves it.",
+                options: { A: "A) used to", B: "B) use to" },
+                correct: "B"
+            },
+            {
+                q: "What __________ you doing yesterday at 10 PM?",
+                options: { A: "A) did", B: "B) were" },
+                correct: "B"
+            },
+            {
+                q: "I __________ programming a new website when my computer crashed.",
+                options: { A: "A) was", B: "B) did" },
+                correct: "A"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let canAnswer = true;
+
+        // Elementos de la interfaz
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const btnStart = document.getElementById('btn-start');
+        const btnNext = document.getElementById('btn-next');
+        
+        const progressText = document.getElementById('progress');
+        const questionText = document.getElementById('question-text');
+        const optA = document.getElementById('opt-A');
+        const optB = document.getElementById('opt-B');
+
+        // Empezar el juego
+        btnStart.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        // Cargar pregunta
+        function loadQuestion() {
+            canAnswer = true;
+            
+            // Ocultar el botón Next para la nueva pregunta
+            btnNext.classList.add('hidden');
+
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Actualizar indicador de progreso
+            progressText.innerText = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+
+            // Resetear estilos y quitar bloqueos
+            optA.className = "option-btn";
+            optB.className = "option-btn";
+
+            // Inyectar textos
+            questionText.innerText = currentQuestion.q;
+            optA.innerText = currentQuestion.options.A;
+            optB.innerText = currentQuestion.options.B;
+        }
+
+        // Manejar respuesta
+        function handleSelection(selectedOption, buttonElement) {
+            if (!canAnswer) return; 
+            canAnswer = false;
+
+            const correctAnswer = questions[currentQuestionIndex].correct;
+
+            // Bloquear visualmente los botones añadiendo una clase
+            optA.classList.add('disabled');
+            optB.classList.add('disabled');
+
+            if (selectedOption === correctAnswer) {
+                buttonElement.classList.add('correct');
+            } else {
+                buttonElement.classList.add('wrong');
+                document.getElementById(`opt-${correctAnswer}`).classList.add('correct');
+            }
+
+            // En lugar de pasar automático, hacemos aparecer el botón NEXT
+            btnNext.classList.remove('hidden');
+        }
+
+        // Evento para el botón Siguiente
+        btnNext.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                quizScreen.classList.add('hidden');
+                endScreen.classList.remove('hidden');
+            }
+        });
+
+        // Eventos de opciones
+        optA.addEventListener('click', () => handleSelection('A', optA));
+        optB.addEventListener('click', () => handleSelection('B', optB));
+    </script>
+</body>
+</html>
